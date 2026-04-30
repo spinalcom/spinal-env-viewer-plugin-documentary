@@ -15,6 +15,7 @@
             </div>
 
             <StateComponent v-else :state="state" />
+
         </md-dialog-content>
 
         <md-dialog-actions>
@@ -69,7 +70,7 @@ export default {
 
         },
 
-        removed(closed) {
+        removed() {
             this.showDialog = false;
         },
 
@@ -84,7 +85,6 @@ export default {
             } catch (error) {
                 this.state = STATES.error;
             }
-
 
         },
 
@@ -148,9 +148,8 @@ export default {
 
         selectStartFile(actives) {
             const activeId = actives[0];
-            this.startFileSelected = window.FileSystem[activeId];
+            this.startFileSelected = window.FileSystem._objects[activeId];
         },
-
 
     },
     computed: {
