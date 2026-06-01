@@ -5,23 +5,22 @@
         <md-dialog-content class="dialogContainer">
             <div class="container">
 
-                <md-empty-state :md-icon="getIcon" :md-label="getLabel" :md-description="getDescription">
-                    <md-button class="md-primary md-raised" v-if="isError">{{ getButtonLabel }}</md-button>
+                <md-empty-state v-if="!displayFileVersionList" :md-icon="getIcon" :md-label="getLabel"
+                    :md-description="getDescription">
+                    <md-button class="md-primary md-raised" v-if="isError" @click="retry">
+                        {{ getButtonLabel }}
+                    </md-button>
                 </md-empty-state>
 
-                <!-- <md-list class="fileList" v-if="files.length">
-                    <md-list-item v-for="(file, index) in files" :key="getKey(file, index)">
-                        <span>{{ getFileName(file, index) }}</span>
+                <md-list v-else class="fileList">
+                    <md-list-item v-for="(version, index) in versions" :key="index">
+                        <span>{{ getFileVersionName(version, index) }}</span>
 
-                        <md-button class="md-icon-button md-list-action" @click="downloadFile(file, index)">
-                            <md-icon class="md-primary">download</md-icon>
+                        <md-button class="md-icon-button md-list-action" @click="downloadFileVersion(version)">
+                            <md-icon class="md-primary">file_download</md-icon>
                         </md-button>
                     </md-list-item>
                 </md-list>
-
-                <div class="emptyState" v-else>
-                    No file available to download.
-                </div> -->
             </div>
 
         </md-dialog-content>
@@ -39,6 +38,8 @@ import { serviceDocumentation } from "spinal-env-viewer-plugin-documentation-ser
 import { DOWNLOAD_DIALOG_ID, STATES } from "../../js/constants";
 import StateComponent from "./StateComponent.vue";
 import JSZip from "jszip";
+import { DIRECTORY_NODE_TYPE } from "spinal-env-viewer-plugin-documentation-service";
+
 
 export default {
     name: DOWNLOAD_DIALOG_ID,
@@ -52,6 +53,7 @@ export default {
             showDialog: true,
             files: [],
             state: STATES.loaded,
+            versions: []
         };
     },
     methods: {
@@ -59,18 +61,51 @@ export default {
             try {
                 this.state = STATES.loading;
                 this.selectedNode = option.selectedNode;
-                this.files = await serviceDocumentation.getFilesAsBuffer(this.selectedNode) || [];
-                if (!this.files.length) {
-                    this.state = STATES.empty;
-                    return;
-                }
-                await this.downloadAll();
 
-                this.state = STATES.success;
+                await this.init();
+
             } catch (error) {
                 console.error("Error loading downloadable files:", error);
                 this.state = STATES.error;
             }
+        },
+
+        async init() {
+
+            // Check if the selected node is a directory
+            // If it's a directory, we will download all files in it as a zip
+            if (this.selectedNode.getType().get() === DIRECTORY_NODE_TYPE) {
+                await this.downloadFolder();
+                this.state = STATES.success;
+                return;
+            }
+
+
+            // If it's a file, we will get all its versions and let the user choose which one to download
+            this.versions = await serviceDocumentation.getAllFileVersions(this.selectedNode);
+
+            // If there is only one version, we will download it directly
+            if (this.versions.length === 1) {
+                this.state = STATES.loading;
+                await this.downloadFileVersion(this.versions[0]);
+                this.state = STATES.success;
+                return;
+            }
+
+            // if there are multiple versions, we will show the list of versions to the user
+            this.state = STATES.fileVersionList;
+        },
+
+        async downloadFolder() {
+            const files = await serviceDocumentation.getFilesInTreeAsBuffer(this.selectedNode) || [];
+
+            if (!files.length) {
+                this.state = STATES.empty;
+                return;
+            }
+
+            this.files = files;
+            await this.downloadAll(files);
         },
 
         removed() {
@@ -79,6 +114,23 @@ export default {
 
         getFileName(file) {
             return file?.name || "spinalcom_file";
+        },
+
+        async downloadFileVersion(fileVersion) {
+            const buffer = await fileVersion.getAsBuffer();
+            console.log("buffer", buffer);
+            if (!buffer) throw new Error("File version does not contain a valid buffer");
+            const name = `${this.selectedNode.getName().get()} (${this.getFileVersionName(fileVersion)})`;
+
+            const blob = this.normalizeBuffer(buffer);
+            if (!blob) throw new Error("Unable to normalize file buffer for download");
+
+            return this.triggerBrowserDownload(blob, name);
+        },
+
+        getFileVersionName(fileVersion) {
+            // return `${this.selectedNode.getName().get()} (${fileVersion.version.get()})`;
+            return `Version : ${fileVersion.version.get()}`;
         },
 
         normalizeBuffer(file) {
@@ -122,15 +174,13 @@ export default {
             }
         },
 
-        async downloadAll() {
-            if (this.files.length === 1) {
-                this.downloadFile(this.files[0]);
+        async downloadAll(files = this.files) {
+            if (files.length === 1) {
+                this.downloadFile(files[0]);
                 return;
             }
 
-            await this.downloadFilesAsZip(this.files);
-
-            // this.files.forEach((file, index) => this.downloadFile(file, index));
+            await this.downloadFilesAsZip(files);
         },
 
         async downloadFilesAsZip(files) {
@@ -174,6 +224,10 @@ export default {
         }
     },
     computed: {
+        displayFileVersionList() {
+            return this.state === STATES.fileVersionList;
+        },
+
         disableDownloadAllBtn() {
             return !this.isLoaded || this.files.length === 0;
         },

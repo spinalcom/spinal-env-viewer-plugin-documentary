@@ -22,7 +22,8 @@ class ImportFromDrive extends SpinalContextApp {
 
         if (contextType !== DOCUMENTARY_CONTEXT_TYPE) return -1;
 
-        if (selectedNodeType == DIRECTORY_NODE_TYPE || selectedNodeType == DOCUMENTARY_GROUP_TYPE) return 1;
+        // if (selectedNodeType == DIRECTORY_NODE_TYPE || selectedNodeType == DOCUMENTARY_GROUP_TYPE) return 1;
+        if (selectedNodeType == DIRECTORY_NODE_TYPE || selectedNodeType == DOCUMENTARY_CONTEXT_TYPE) return 1;
 
         return -1;
     }

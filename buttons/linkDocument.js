@@ -2,7 +2,7 @@ import { SpinalContextApp } from "spinal-env-viewer-context-menu-service";
 import { SpinalGraphService } from "spinal-env-viewer-graph-service";
 const { spinalPanelManagerService } = require("spinal-env-viewer-panel-manager-service");
 import { spinalContextMenuService } from "spinal-env-viewer-context-menu-service";
-import { SIDEBAR } from "../js/constants";
+import { LINK_DOCUMENT_DIALOG_ID, SIDEBAR } from "../js/constants";
 
 
 class LinkDocumentBtn extends SpinalContextApp {
@@ -23,7 +23,10 @@ class LinkDocumentBtn extends SpinalContextApp {
         const selectedNodeId = option.selectedNode.id.get();
         const contextId = option.context.id.get();
 
-
+        spinalPanelManagerService.openPanel(LINK_DOCUMENT_DIALOG_ID, {
+            selectedNode: SpinalGraphService.getRealNode(selectedNodeId),
+            context: SpinalGraphService.getRealNode(contextId),
+        });
     }
 }
 

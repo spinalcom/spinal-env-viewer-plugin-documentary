@@ -7,6 +7,7 @@
                 <div class="upload_zone">
                     <form enctype="multipart/form-data" novalidate>
                         <div class="dropbox">
+                            <!-- webkitdirectory -->
                             <input type="file" multiple :name="uploadFieldName" class="input-file"
                                 @change="filesChange($event.target.name, $event.target.files)">
                             <p>
@@ -30,7 +31,6 @@
             <div class="container" v-else>
                 <StateComponent :state="state" />
             </div>
-
 
         </md-dialog-content>
 
@@ -61,6 +61,7 @@ export default {
             showDialog: true,
             files: [],
             state: STATES.loaded,
+            updateVersion: false,
         };
     },
     methods: {
@@ -69,12 +70,13 @@ export default {
             this.selectedNode = option.selectedNode;
             this.context = option.context;
             this.state = STATES.loaded;
+            this.updateVersion = option.updateVersion || false;
         },
 
         async uploadFiles() {
             try {
                 this.state = STATES.loading;
-                await serviceDocumentation.createFileNode(this.context, this.selectedNode, this.files);
+                await serviceDocumentation.addFileToNode(this.selectedNode, this.files, this.context);
                 this.state = STATES.success;
             } catch (error) {
                 console.error("Error uploading files:", error);
@@ -95,7 +97,9 @@ export default {
         },
 
         removeFile(file) {
-            let index = this.files.indexOf((f) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+
+            let index = this.files.findIndex((f) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+
             if (index !== -1) {
                 this.files.splice(index, 1);
             }

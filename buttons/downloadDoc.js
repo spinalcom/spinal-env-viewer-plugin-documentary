@@ -5,6 +5,7 @@ import { spinalContextMenuService } from "spinal-env-viewer-context-menu-service
 import { DOCUMENTARY_CONTEXT_TYPE, DOWNLOAD_DIALOG_ID, SIDEBAR } from "../js/constants";
 import { TO_DOCUMENTARY_RELATION } from "spinal-env-viewer-plugin-documentation-service";
 
+console.log("DownloadBtn loaded", TO_DOCUMENTARY_RELATION); // Debug log to confirm the button is loaded
 
 class DownloadBtn extends SpinalContextApp {
     constructor() {
@@ -22,7 +23,7 @@ class DownloadBtn extends SpinalContextApp {
         if (contextType === DOCUMENTARY_CONTEXT_TYPE) return 1;
 
         const node = SpinalGraphService.getRealNode(option.selectedNode.id.get());
-        if (node.hasRelation(TO_DOCUMENTARY_RELATION, SPINAL_RELATION_PTR_LST_TYPE)) return 1;
+        // if (node.hasRelation(TO_DOCUMENTARY_RELATION, SPINAL_RELATION_PTR_LST_TYPE)) return 1;
 
         return -1; // always show the button
     }

@@ -79,9 +79,10 @@ export default {
                 this.state = STATES.loading;
                 if (!this.startFileSelected) throw new Error("No file selected");
 
-                await serviceDocumentation.importFilesFromDirectory(this.context, this.selectedNode, this.startFileSelected);
+                await serviceDocumentation.importFilesFromSpinalDrive(this.context, this.selectedNode, this.startFileSelected);
 
                 this.state = STATES.success;
+                setTimeout(() => this.closeDialog(true), 1000);
             } catch (error) {
                 this.state = STATES.error;
             }

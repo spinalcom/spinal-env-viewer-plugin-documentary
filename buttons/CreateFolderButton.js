@@ -5,6 +5,8 @@ import { DOCUMENTARY_CONTEXT_TYPE, DOCUMENTARY_GROUP_TYPE, SIDEBAR, CREATE_FOLDE
 import { SpinalGraphService } from "spinal-env-viewer-graph-service";
 import { DIRECTORY_NODE_TYPE } from "spinal-env-viewer-plugin-documentation-service";
 
+console.log("CreateFolderButton loaded", DIRECTORY_NODE_TYPE); // Debug log to confirm the button is loaded
+
 class CreateFolderButton extends SpinalContextApp {
     constructor() {
         super("Create Folder", "Create a new folder in the current node", {
@@ -21,7 +23,9 @@ class CreateFolderButton extends SpinalContextApp {
 
         if (contextType !== DOCUMENTARY_CONTEXT_TYPE) return -1;
 
-        if (selectedNodeType == DIRECTORY_NODE_TYPE || selectedNodeType == DOCUMENTARY_GROUP_TYPE) return 1;
+        // if (selectedNodeType == DIRECTORY_NODE_TYPE || selectedNodeType == DOCUMENTARY_GROUP_TYPE) return 1;
+
+        if (selectedNodeType == DIRECTORY_NODE_TYPE || selectedNodeType == DOCUMENTARY_CONTEXT_TYPE) return 1;
 
         return -1;
     }

@@ -39,6 +39,7 @@
 import { CREATE_FOLDER_DIALOG_ID, STATES } from "../../js/constants";
 import { serviceDocumentation } from "spinal-env-viewer-plugin-documentation-service";
 import StateComponent from "./StateComponent.vue";
+import { set } from "lodash";
 
 export default {
     name: CREATE_FOLDER_DIALOG_ID,
@@ -69,8 +70,9 @@ export default {
         async createFolder() {
             this.state = STATES.loading;
             try {
-                await serviceDocumentation.createDirectoryNode(this.context, this.selectedNode, this.folderName);
+                await serviceDocumentation.createDirectoryNode(this.selectedNode, this.folderName, this.context);
                 this.state = STATES.success;
+                setTimeout(() => this.closeDialog(true), 1000);
             } catch (error) {
                 console.error("Error creating directory:", error);
                 this.state = STATES.error;
