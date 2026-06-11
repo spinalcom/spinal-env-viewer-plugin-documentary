@@ -82,7 +82,7 @@ export default {
 
 
             // If it's a file, we will get all its versions and let the user choose which one to download
-            this.versions = await serviceDocumentation.getAllFileVersions(this.selectedNode);
+            this.versions = await serviceDocumentation.getFileVersions(this.selectedNode);
 
             // If there is only one version, we will download it directly
             if (this.versions.length === 1) {

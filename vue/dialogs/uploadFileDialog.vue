@@ -76,7 +76,7 @@ export default {
         async uploadFiles() {
             try {
                 this.state = STATES.loading;
-                await serviceDocumentation.addFileToNode(this.selectedNode, this.files, this.context);
+                await serviceDocumentation.addFileToNodeInContext(this.selectedNode, this.files, this.context);
                 this.state = STATES.success;
             } catch (error) {
                 console.error("Error uploading files:", error);

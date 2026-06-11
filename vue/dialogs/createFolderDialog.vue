@@ -70,7 +70,7 @@ export default {
         async createFolder() {
             this.state = STATES.loading;
             try {
-                await serviceDocumentation.createDirectoryNode(this.selectedNode, this.folderName, this.context);
+                await serviceDocumentation.addDirectoryToNodeInContext(this.selectedNode, this.folderName, this.context);
                 this.state = STATES.success;
                 setTimeout(() => this.closeDialog(true), 1000);
             } catch (error) {
